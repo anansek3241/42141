@@ -1,0 +1,1 @@
+{"required":true,"package":"mod.clicker.mixin","compatibilityLevel":"JAVA_21","client":["ClientInvoker"],"injectors":{"defaultRequire":1}}

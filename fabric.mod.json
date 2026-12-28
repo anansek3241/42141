@@ -1,0 +1,1 @@
+{"schemaVersion":1,"id":"simpleautoclicker","version":"1.0.0","name":"Simple AutoClicker","description":"Client-side clicker with settings menu","environment":"client","entrypoints":{"client":["mod.clicker.Clicker"]},"mixins":["simpleautoclicker.mixins.json"],"depends":{"fabricloader":">=0.16.14","minecraft":"1.21.8","java":">=21","fabric-api":"*"}}
