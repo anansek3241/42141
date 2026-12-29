@@ -35,10 +35,9 @@ public class FriendsScreen extends Screen {
         addDrawableChild(ButtonWidget.builder(Text.literal("Готово"), b -> close()).dimensions(width / 2 - 50, height - 30, 100, 20).build());
     }
     @Override public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        renderBackground(context, mouseX, mouseY, delta);
+        super.render(context, mouseX, mouseY, delta);
         context.drawCenteredTextWithShadow(textRenderer, title, width / 2, 18, 0xFFFFFF);
         context.drawCenteredTextWithShadow(textRenderer, "Добавь ники друзей — остальные игроки вызовут выход", width / 2, 32, 0xAAAAAA);
-        super.render(context, mouseX, mouseY, delta);
     }
     @Override public boolean shouldPause() { return false; }
 }
