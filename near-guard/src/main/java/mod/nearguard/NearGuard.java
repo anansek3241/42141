@@ -9,12 +9,13 @@ import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 
-public class NearGuard implements ClientModInitializer {
+public class NearGuard {
     static final Set<String> friends = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
     static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("near-guard-friends.txt");
     static final Pattern PLAYER = Pattern.compile("^\\s*#\\d+\\s+([A-Za-z0-9_]{1,16})\\s+-\\s+\\d+\\s+блоков?\\s*$", Pattern.CASE_INSENSITIVE);
@@ -46,7 +47,7 @@ public class NearGuard implements ClientModInitializer {
             active = false;
             if (c.getNetworkHandler() != null) {
                 if (c.player != null) c.player.sendMessage(Text.literal("§cNear Guard: неизвестный игрок " + name + " обнаружен. Выход с сервера."), false);
-                c.disconnect();
+                c.disconnect(new TitleScreen(), false);
             }
         });
     }
