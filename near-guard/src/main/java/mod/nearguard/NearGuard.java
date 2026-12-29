@@ -127,7 +127,7 @@ public class NearGuard implements ClientModInitializer {
 
             long now = System.currentTimeMillis();
             if (now >= nextCheck) {
-                client.getNetworkHandler().sendChatCommand("near 140");
+                client.getNetworkHandler().sendChatCommand("near 60");
                 nextCheck = now + INTERVAL;
             }
         });
