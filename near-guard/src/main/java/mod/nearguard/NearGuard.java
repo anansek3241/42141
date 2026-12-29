@@ -9,7 +9,6 @@ import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.text.Text;
@@ -19,7 +18,7 @@ public class NearGuard implements ClientModInitializer {
     static final Set<String> friends = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
     static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("near-guard-friends.txt");
 
-    // Supports "1 блок", "2 блока", "18 блоков" and English "blocks".
+    // Example: "#1 PlayerName - 18 блоков"
     static final Pattern PLAYER = Pattern.compile(
         "#\\s*\\d+\\s+([A-Za-z0-9_]{1,16})\\s*[-–—]\\s*\\d+\\s*(?:блок(?:а|ов)?|бл\\.?|blocks?)",
         Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE
@@ -27,9 +26,7 @@ public class NearGuard implements ClientModInitializer {
 
     static boolean active = true;
     static long nextCheck = 0;
-    static long responseUntil = 0;
     static final long INTERVAL = 2000;
-    static final long RESPONSE_WINDOW = 6000;
 
     static void load() {
         try {
@@ -57,7 +54,6 @@ public class NearGuard implements ClientModInitializer {
     static void setActive(boolean enabled) {
         active = enabled;
         nextCheck = 0;
-        responseUntil = 0;
 
         MinecraftClient client = MinecraftClient.getInstance();
         if (client.player != null) {
@@ -68,38 +64,32 @@ public class NearGuard implements ClientModInitializer {
         }
     }
 
-    static void disconnect(String name) {
-        MinecraftClient client = MinecraftClient.getInstance();
-        active = false;
-        responseUntil = 0;
-
-        client.execute(() -> {
-            if (client.getNetworkHandler() != null) {
-                if (client.player != null) {
-                    client.player.sendMessage(
-                        Text.literal("§cNear Guard: неизвестный игрок " + name + " обнаружен. Выход с сервера."),
-                        false
-                    );
-                }
-                client.disconnect(new TitleScreen(), false);
-            }
-        });
-    }
-
     private static void handleRadarMessage(Text message) {
-        if (!active || System.currentTimeMillis() > responseUntil) {
-            return;
-        }
+        if (!active) return;
 
         Matcher matcher = PLAYER.matcher(message.getString());
         while (matcher.find()) {
             String nick = matcher.group(1);
+
             synchronized (friends) {
-                if (!friends.contains(nick)) {
-                    disconnect(nick);
-                    return;
-                }
+                if (friends.contains(nick)) continue;
             }
+
+            // Stop the guard before sending /spawn so it cannot spam the command.
+            active = false;
+            MinecraftClient client = MinecraftClient.getInstance();
+            client.execute(() -> {
+                if (client.getNetworkHandler() != null) {
+                    client.getNetworkHandler().sendChatCommand("spawn");
+                    if (client.player != null) {
+                        client.player.sendMessage(
+                            Text.literal("§cNear Guard: найден незнакомый игрок " + nick + ". Отправляю /spawn."),
+                            false
+                        );
+                    }
+                }
+            });
+            return;
         }
     }
 
@@ -114,7 +104,11 @@ public class NearGuard implements ClientModInitializer {
             "key.nearguard.toggle", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_K, "category.nearguard"
         ));
 
+        // Server system messages and player chat are both checked.
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> handleRadarMessage(message));
+        ClientReceiveMessageEvents.CHAT.register(
+            (message, signedMessage, sender, params, timestamp) -> handleRadarMessage(message)
+        );
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (menu.wasPressed()) {
@@ -131,7 +125,6 @@ public class NearGuard implements ClientModInitializer {
 
             long now = System.currentTimeMillis();
             if (now >= nextCheck) {
-                responseUntil = now + RESPONSE_WINDOW;
                 client.getNetworkHandler().sendChatCommand("near 140");
                 nextCheck = now + INTERVAL;
             }
