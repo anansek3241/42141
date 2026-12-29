@@ -47,9 +47,7 @@ public class FriendsScreen extends Screen {
         synchronized (NearGuard.friends) {
             for (String nick : NearGuard.friends.toArray(new String[0])) {
                 final String value = nick;
-                if (y > height - 52) {
-                    break;
-                }
+                if (y > height - 52) break;
 
                 addDrawableChild(ButtonWidget.builder(Text.literal("Удалить " + nick), button -> {
                     synchronized (NearGuard.friends) {
@@ -69,14 +67,12 @@ public class FriendsScreen extends Screen {
 
     @Override
     public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
-        // Solid background: avoids the duplicate per-frame blur crash in 1.21.8.
         context.fill(0, 0, width, height, 0xE0101010);
     }
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         super.render(context, mouseX, mouseY, delta);
-
         context.drawCenteredTextWithShadow(textRenderer, title, width / 2, 17, 0xFFFFFF);
 
         String status = NearGuard.active ? "Статус: ВКЛЮЧЁН" : "Статус: ВЫКЛЮЧЕН";
@@ -85,7 +81,7 @@ public class FriendsScreen extends Screen {
 
         context.drawCenteredTextWithShadow(
             textRenderer,
-            "Добавь друзей — незнакомые игроки вызовут выход",
+            "Незнакомый игрок — отправка команды /spawn",
             width / 2,
             108,
             0xAAAAAA
