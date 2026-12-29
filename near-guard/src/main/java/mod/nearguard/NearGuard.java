@@ -86,7 +86,7 @@ public class NearGuard implements ClientModInitializer {
                             false
                         );
                     }
-                    client.disconnect();
+                    client.disconnect(null, false);
                 }
             });
             return;
