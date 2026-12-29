@@ -75,18 +75,18 @@ public class NearGuard implements ClientModInitializer {
                 if (friends.contains(nick)) continue;
             }
 
-            // Stop the guard before sending /spawn so it cannot spam the command.
+            // Stop the guard and immediately disconnect from the server.
             active = false;
             MinecraftClient client = MinecraftClient.getInstance();
             client.execute(() -> {
                 if (client.getNetworkHandler() != null) {
-                    client.getNetworkHandler().sendChatCommand("spawn");
                     if (client.player != null) {
                         client.player.sendMessage(
-                            Text.literal("§cNear Guard: найден незнакомый игрок " + nick + ". Отправляю /spawn."),
+                            Text.literal("§cNear Guard: найден незнакомый игрок " + nick + ". Отключаюсь от сервера."),
                             false
                         );
                     }
+                    client.disconnect();
                 }
             });
             return;
