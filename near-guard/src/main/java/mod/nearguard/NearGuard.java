@@ -67,7 +67,9 @@ public class NearGuard implements ClientModInitializer {
     private static void handleRadarMessage(Text message) {
         if (!active) return;
 
-        Matcher matcher = PLAYER.matcher(message.getString());
+        // Some servers send formatting codes as literal text (for example, §7 and §f).
+        String plain = message.getString().replaceAll("(?i)§[0-9A-FK-OR]", "");
+        Matcher matcher = PLAYER.matcher(plain);
         while (matcher.find()) {
             String nick = matcher.group(1);
 
