@@ -18,9 +18,9 @@ public class NearGuard implements ClientModInitializer {
     static final Set<String> friends = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
     static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("near-guard-friends.txt");
 
-    // Example: "#1 PlayerName - 18 блоков"
+    // Example after formatting removal: "#1 | PlayerName - 18 блоков ⬆"
     static final Pattern PLAYER = Pattern.compile(
-        "#\\s*\\d+\\s+([A-Za-z0-9_]{1,16})\\s*[-–—]\\s*\\d+\\s*(?:блок(?:а|ов)?|бл\\.?|blocks?)",
+        "#\\s*\\d+\\s*(?:\\|\\s*)?([A-Za-z0-9_]{1,16})\\s*[-–—]\\s*\\d+\\s*(?:блок(?:а|ов)?|бл\\.?|blocks?)",
         Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE
     );
 
