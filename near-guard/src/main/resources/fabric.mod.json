@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "nearguard",
+  "version": "1.0.0",
+  "name": "Near Guard",
+  "description": "Checks nearby players and disconnects when an unknown player is detected.",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "mod.nearguard.NearGuard"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.14",
+    "minecraft": "1.21.8",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
