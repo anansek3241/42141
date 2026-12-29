@@ -24,7 +24,7 @@ public class Clicker implements ClientModInitializer {
  ClientTickEvents.END_CLIENT_TICK.register(c->{
  while(menu.wasPressed()){enabled=false;c.setScreen(new ClickerScreen());}
  while(toggle.wasPressed()){if(c.world!=null&&c.currentScreen==null){enabled=!enabled;next=0;if(c.player!=null)c.player.sendMessage(Text.literal("AutoClicker: "+(enabled?"ON":"OFF")),true);}}
- if(c.world==null||c.player==null||c.currentScreen!=null||!c.isWindowFocused()){enabled=false;next=0;return;}
+ if(c.world==null||c.player==null||c.currentScreen!=null){enabled=false;next=0;return;}
  if(enabled){long now=System.nanoTime();if(now>=next){ClientInvoker a=(ClientInvoker)c;if(right)a.clickerUse();else a.clickerAttack();next=now+1_000_000_000L/cps;}}
  });
  }
