@@ -75,8 +75,8 @@ public class FriendsScreen extends Screen {
         super.render(context, mouseX, mouseY, delta);
         context.drawCenteredTextWithShadow(textRenderer, title, width / 2, 17, 0xFFFFFF);
 
-        String status = NearGuard.active ? "Статус: ВКЛЮЧЁН" : "Статус: ВЫКЛЮЧЕН";
-        int statusColor = NearGuard.active ? 0x55FF55 : 0xFF5555;
+        String status = NearGuard.isActive() ? "Статус: ВКЛЮЧЁН" : "Статус: ВЫКЛЮЧЕН";
+        int statusColor = NearGuard.isActive() ? 0x55FF55 : 0xFF5555;
         context.drawCenteredTextWithShadow(textRenderer, status, width / 2, 36, statusColor);
 
         context.drawCenteredTextWithShadow(
