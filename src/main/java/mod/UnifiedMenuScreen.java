@@ -53,7 +53,7 @@ public final class UnifiedMenuScreen extends Screen {
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        renderBackground(context, mouseX, mouseY, delta);
+        // Screen.render() draws the background once; do not call renderBackground() here.
         super.render(context, mouseX, mouseY, delta);
         context.drawCenteredTextWithShadow(textRenderer, title, width / 2, 20, 0xFFFFFF);
         context.drawCenteredTextWithShadow(textRenderer,
