@@ -15,77 +15,58 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import org.lwjgl.glfw.GLFW;
 
-public class NearGuard implements ClientModInitializer {
+public final class NearGuard implements ClientModInitializer {
     static final Set<String> friends = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
     static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("near-guard-friends.txt");
-
     private static final KeyBinding.Category CATEGORY =
-        KeyBinding.Category.create(Identifier.of("nearguard", "general"));
-
-    static final Pattern PLAYER = Pattern.compile(
+        KeyBinding.Category.create(Identifier.of("unified_client_tools", "main"));
+    private static final Pattern PLAYER = Pattern.compile(
         "#\\s*\\d+\\s*(?:\\|\\s*)?([A-Za-z0-9_]{1,16})\\s*[-–—]\\s*\\d+\\s*(?:блок(?:а|ов)?|бл\\.?|blocks?)",
         Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE
     );
+    private static boolean active = true;
+    private static long nextCheck;
+    private static final long INTERVAL = 2000;
 
-    static boolean active = true;
-    static long nextCheck = 0;
-    static final long INTERVAL = 2000;
+    public static boolean isActive() { return active; }
+
+    public static void setActive(boolean enabled) {
+        active = enabled;
+        nextCheck = 0;
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client.player != null) {
+            client.player.sendMessage(Text.literal("Near Guard: " + (active ? "ВКЛЮЧЁН" : "ВЫКЛЮЧЕН")), true);
+        }
+    }
 
     static void load() {
         try {
-            if (Files.exists(FILE)) {
-                for (String s : Files.readAllLines(FILE)) {
-                    if (!s.isBlank() && s.trim().matches("[A-Za-z0-9_]{1,16}")) {
-                        friends.add(s.trim());
-                    }
-                }
+            if (Files.exists(FILE)) for (String s : Files.readAllLines(FILE)) {
+                if (!s.isBlank() && s.trim().matches("[A-Za-z0-9_]{1,16}")) friends.add(s.trim());
             }
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        } catch (Exception e) { e.printStackTrace(); }
     }
 
-    static void save() {
+    public static void save() {
         try {
             Files.createDirectories(FILE.getParent());
             Files.write(FILE, friends);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
-
-    static void setActive(boolean enabled) {
-        active = enabled;
-        nextCheck = 0;
-
-        MinecraftClient client = MinecraftClient.getInstance();
-        if (client.player != null) {
-            client.player.sendMessage(
-                Text.literal("§eNear Guard: " + (active ? "§aВКЛЮЧЁН" : "§cВЫКЛЮЧЕН")),
-                true
-            );
-        }
+        } catch (Exception e) { e.printStackTrace(); }
     }
 
     private static void handleRadarMessage(Text message) {
         if (!active) return;
-
-        String plain = message.getString().replaceAll("(?i)§[0-9A-FK-OR]", "");
-        Matcher matcher = PLAYER.matcher(plain);
+        Matcher matcher = PLAYER.matcher(message.getString());
         while (matcher.find()) {
             String nick = matcher.group(1);
-
             synchronized (friends) {
                 if (friends.contains(nick)) continue;
             }
-
             active = false;
             MinecraftClient client = MinecraftClient.getInstance();
             client.execute(() -> {
                 if (client.getNetworkHandler() != null) {
-                    client.disconnect(Text.literal(
-                        "Near Guard: обнаружен незнакомый игрок " + nick
-                    ));
+                    client.disconnect(Text.literal("Near Guard: обнаружен незнакомый игрок " + nick));
                 }
             });
             return;
@@ -95,32 +76,16 @@ public class NearGuard implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         load();
-
-        KeyBinding menu = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-            "key.nearguard.menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_O, CATEGORY
-        ));
         KeyBinding toggle = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-            "key.nearguard.toggle", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_K, CATEGORY
+            "key.unified_client_tools.near_guard_toggle", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_G, CATEGORY
         ));
-
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> handleRadarMessage(message));
         ClientReceiveMessageEvents.CHAT.register(
             (message, signedMessage, sender, params, timestamp) -> handleRadarMessage(message)
         );
-
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            while (menu.wasPressed()) {
-                client.setScreen(new FriendsScreen());
-            }
-
-            while (toggle.wasPressed()) {
-                setActive(!active);
-            }
-
-            if (!active || client.world == null || client.player == null || client.getNetworkHandler() == null) {
-                return;
-            }
-
+            while (toggle.wasPressed()) setActive(!active);
+            if (!active || client.world == null || client.player == null || client.getNetworkHandler() == null) return;
             long now = System.currentTimeMillis();
             if (now >= nextCheck) {
                 client.getNetworkHandler().sendChatCommand("near 60");
