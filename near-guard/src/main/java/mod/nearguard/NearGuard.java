@@ -13,13 +13,13 @@ import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
+import mod.KeyCategories;
 import org.lwjgl.glfw.GLFW;
 
 public final class NearGuard implements ClientModInitializer {
     static final Set<String> friends = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
     static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("near-guard-friends.txt");
-    private static final KeyBinding.Category CATEGORY =
-        KeyBinding.Category.create(Identifier.of("unified_client_tools", "main"));
+
     private static final Pattern PLAYER = Pattern.compile(
         "#\\s*\\d+\\s*(?:\\|\\s*)?([A-Za-z0-9_]{1,16})\\s*[-–—]\\s*\\d+\\s*(?:блок(?:а|ов)?|бл\\.?|blocks?)",
         Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE
@@ -77,7 +77,7 @@ public final class NearGuard implements ClientModInitializer {
     public void onInitializeClient() {
         load();
         KeyBinding toggle = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-            "key.unified_client_tools.near_guard_toggle", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_G, CATEGORY
+            "key.unified_client_tools.near_guard_toggle", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_G, KeyCategories.MAIN
         ));
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> handleRadarMessage(message));
         ClientReceiveMessageEvents.CHAT.register(
