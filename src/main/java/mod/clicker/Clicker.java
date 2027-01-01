@@ -11,6 +11,7 @@ import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
+import mod.KeyCategories;
 import org.lwjgl.glfw.GLFW;
 import mod.clicker.mixin.ClientInvoker;
 
@@ -20,8 +21,7 @@ public final class Clicker implements ClientModInitializer {
     private static int cps = 8;
     private static long next;
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("simpleautoclicker.properties");
-    private static final KeyBinding.Category CATEGORY =
-        KeyBinding.Category.create(Identifier.of("unified_client_tools", "main"));
+
 
     public static boolean isEnabled() { return enabled; }
     public static void setEnabled(boolean value) {
@@ -58,7 +58,7 @@ public final class Clicker implements ClientModInitializer {
     public void onInitializeClient() {
         load();
         KeyBinding toggle = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-            "key.unified_client_tools.clicker_toggle", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_K, CATEGORY
+            "key.unified_client_tools.clicker_toggle", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_K, KeyCategories.MAIN
         ));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (toggle.wasPressed()) {
