@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "nearoptimizer",
+  "version": "1.0.0",
+  "name": "Near Optimizer",
+  "description": "Limits FPS while the Minecraft window is unfocused and restores the previous limit when focused.",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "mod.nearoptimizer.NearOptimizer"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.1",
+    "minecraft": "1.21.11",
+    "java": ">=21",
+    "fabric-api": ">=0.141.7"
+  }
+}

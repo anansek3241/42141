@@ -81,7 +81,7 @@ public class FriendsScreen extends Screen {
 
         context.drawCenteredTextWithShadow(
             textRenderer,
-            "Незнакомый игрок — отправка команды /spawn",
+            "Незнакомый игрок — отключение от сервера",
             width / 2,
             108,
             0xAAAAAA
